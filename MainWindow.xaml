@@ -1,0 +1,152 @@
+<Window x:Class="pomodoro_app.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="番茄钟"
+        Width="320" Height="400"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+  <Window.Resources>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#667EEA"/>
+    <SolidColorBrush x:Key="BgBrush" Color="#764BA2"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#F093FB"/>
+    <SolidColorBrush x:Key="WhiteBrush" Color="White"/>
+    <SolidColorBrush x:Key="WhiteAlphaBrush" Color="#33FFFFFF"/>
+
+    <Style x:Key="ModeButtonStyle" TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource WhiteAlphaBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource WhiteBrush}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}"
+                    CornerRadius="12"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="ModeButtonActiveStyle" TargetType="Button" BasedOn="{StaticResource ModeButtonStyle}">
+      <Setter Property="Background" Value="{StaticResource WhiteBrush}"/>
+      <Setter Property="Foreground" Value="{StaticResource BgBrush}"/>
+    </Style>
+  </Window.Resources>
+
+  <Border CornerRadius="16">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#667EEA" Offset="0"/>
+        <GradientStop Color="#764BA2" Offset="1"/>
+      </LinearGradientBrush>
+    </Border.Background>
+    <Grid Margin="20">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- Title Bar -->
+      <Grid Grid.Row="0" Margin="0,0,0,8">
+        <TextBlock Text="{Binding ModeLabel}"
+                   Foreground="{StaticResource WhiteBrush}"
+                   FontSize="15" FontWeight="SemiBold"
+                   HorizontalAlignment="Center"
+                   Opacity="0.95"/>
+        <Button Content="✕" HorizontalAlignment="Right"
+                Background="Transparent" Foreground="{StaticResource WhiteBrush}"
+                BorderThickness="0" FontSize="12" Cursor="Hand"
+                Click="CloseButton_Click" Padding="0"/>
+      </Grid>
+
+      <!-- Circular Progress Timer -->
+      <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <!-- Background Circle -->
+        <Ellipse Width="160" Height="160"
+                 Stroke="#33FFFFFF" StrokeThickness="6" Fill="Transparent"/>
+
+        <!-- Progress Arc - using StrokeDashArray to simulate arc -->
+        <Ellipse x:Name="ProgressCircle" Width="160" Height="160"
+                 Stroke="White" StrokeThickness="6" Fill="Transparent"
+                 StrokeDashArray="3.14159265 100"
+                 RenderTransformOrigin="0.5,0.5">
+          <Ellipse.RenderTransform>
+            <RotateTransform Angle="-90"/>
+          </Ellipse.RenderTransform>
+        </Ellipse>
+
+        <!-- Time Display -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock Text="{Binding TimeDisplay}"
+                     Foreground="{StaticResource WhiteBrush}"
+                     FontSize="48" FontWeight="Light"
+                     HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Control Buttons -->
+      <StackPanel Grid.Row="2" Orientation="Horizontal"
+                  HorizontalAlignment="Center" Margin="0,16,0,12">
+        <Button Content="{Binding StartButtonText}"
+                Command="{Binding ToggleTimerCommand}"
+                Background="{StaticResource WhiteBrush}"
+                Foreground="{StaticResource BgBrush}"
+                FontSize="13" FontWeight="SemiBold"
+                Padding="28,10" Margin="0,0,8,0">
+          <Button.Template>
+            <ControlTemplate TargetType="Button">
+              <Border Background="{TemplateBinding Background}"
+                      CornerRadius="20" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </ControlTemplate>
+          </Button.Template>
+        </Button>
+        <Button Content="重置"
+                Command="{Binding ResetCommand}"
+                Background="{StaticResource WhiteAlphaBrush}"
+                Foreground="{StaticResource WhiteBrush}"
+                FontSize="13"
+                Padding="20,10">
+          <Button.Template>
+            <ControlTemplate TargetType="Button">
+              <Border Background="{TemplateBinding Background}"
+                      CornerRadius="20" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </ControlTemplate>
+          </Button.Template>
+        </Button>
+      </StackPanel>
+
+      <!-- Mode Toggle -->
+      <StackPanel Grid.Row="3" Orientation="Horizontal"
+                  HorizontalAlignment="Center">
+        <Button Content="专注 25分钟"
+                Command="{Binding SetFocusCommand}"
+                Style="{StaticResource ModeButtonStyle}"
+                Margin="0,0,6,0"/>
+        <Button Content="休息 5分钟"
+                Command="{Binding SetShortBreakCommand}"
+                Style="{StaticResource ModeButtonStyle}"
+                Margin="0,0,6,0"/>
+        <Button Content="长休 15分钟"
+                Command="{Binding SetLongBreakCommand}"
+                Style="{StaticResource ModeButtonStyle}"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

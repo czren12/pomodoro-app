@@ -1,0 +1,5 @@
+D:\AI\项目\pomodoro-app\publish\pomodoro-app.exe
+D:\AI\项目\pomodoro-app\publish\pomodoro-app.dll
+D:\AI\项目\pomodoro-app\publish\pomodoro-app.deps.json
+D:\AI\项目\pomodoro-app\publish\pomodoro-app.runtimeconfig.json
+D:\AI\项目\pomodoro-app\publish\pomodoro-app.pdb
